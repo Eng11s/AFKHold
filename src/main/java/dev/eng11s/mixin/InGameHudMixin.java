@@ -5,7 +5,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
-import net.minecraft.client.DeltaTracker;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,7 +18,7 @@ public abstract class InGameHudMixin {
     public abstract Font getFont();
 
     @Inject(at = @At("TAIL"), method = "extractRenderState")
-    private void modifyRender(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void modifyRender(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
 
         if (KeybindHandler.INSTANCE.isRunning()) {
             Font font = getFont();

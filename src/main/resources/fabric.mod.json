@@ -8,7 +8,9 @@
 		"Eng11s"
 	],
 	"contact": {
-		"sources": "https://github.com/Eng11s/AFKHold"
+		"homepage": "https://modrinth.com/mod/afkhold",
+		"sources": "https://github.com/Eng11s/AFKHold",
+		"issues": "https://github.com/Eng11s/AFKHold/issues"
 	},
 	"license": "MIT",
 	"icon": "assets/afkhold/icon.png",
@@ -28,13 +30,13 @@
 		"afkhold.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.3",
+		"fabricloader": ">=0.19.2",
+		"minecraft": "~26.4",
 		"java": ">=25",
 		"fabric-api": "*",
-		"yet_another_config_lib_v3": ">=3.9.7+26.3-fabric"
+		"yet_another_config_lib_v3": ">=3.9.11+26.4-fabric"
 	},
 	"suggests": {
-		"modmenu": ">=21.0.0"
+		"modmenu": ">=22.0.0-beta.2"
 	}
 }
