@@ -23,5 +23,19 @@
   "afkhold.config.autoclicker.autoclicker_mode": "Autoclicker Mode",
   "afkhold.config.autoclicker.autoclicker_mode.description": "When enabled, held mouse buttons (LMB/RMB) are rapidly clicked instead of held down",
   "afkhold.config.autoclicker.autoclicker_delay": "Autoclicker Delay",
-  "afkhold.config.autoclicker.autoclicker_delay.description": "Time between each autoclicker click in milliseconds"
+  "afkhold.config.autoclicker.autoclicker_delay.description": "Time between each autoclicker click in milliseconds",
+
+  "afkhold.config.group.autoeat": "Auto Eat",
+  "afkhold.config.group.autoeat.description": "Eat while AFKHold so your AFK sessions can last longer",
+  "afkhold.config.autoeat.enabled": "Auto Eat",
+  "afkhold.config.autoeat.enabled.description": "Eats when hunger drops to the threshold, then switches back to the previous hotbar slot",
+  "afkhold.config.autoeat.mode": "Food Picking",
+  "afkhold.config.autoeat.mode.description": "Automatic picks the best food in the hotbar. Manual eats from the chosen slot and ignores the food blocklist \n\nBLOCKLIST: \nGolden apples, chorus fruit, suspicious stew, rotten flesh, pufferfish, spider eyes, poisonous potatoes and raw chicken",
+  "afkhold.config.autoeat.mode.automatic": "Automatic",
+  "afkhold.config.autoeat.mode.manual": "Manual",
+  "afkhold.config.autoeat.slot": "Manual Slot",
+  "afkhold.config.autoeat.slot.description": "Hotbar slot used in manual mode",
+  "afkhold.config.autoeat.slot.value": "Slot %s",
+  "afkhold.config.autoeat.hunger": "Hunger Threshold",
+  "afkhold.config.autoeat.hunger.description": "Start eating when hunger is at or below this level. 20 is a full bar"
 }

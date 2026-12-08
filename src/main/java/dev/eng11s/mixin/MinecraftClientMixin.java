@@ -1,6 +1,7 @@
 package dev.eng11s.mixin;
 
 import dev.eng11s.client.AFKHoldClient;
+import dev.eng11s.client.AutoEatManager;
 import dev.eng11s.client.AutoclickerManager;
 import dev.eng11s.client.KeybindHandler;
 import dev.eng11s.config.AFKHoldConfig;
@@ -46,6 +47,7 @@ public class MinecraftClientMixin {
     @Inject(at = @At("HEAD"), method = "tick()V")
     private void modifyTick(CallbackInfo info) {
         if (!KeybindHandler.INSTANCE.isRunningIgnorePause()) {
+            AutoEatManager.INSTANCE.stop(Minecraft.getInstance());
             if (hasSavedPauseState) {
                 options.pauseOnLostFocus = savedPauseOnLostFocus;
                 hasSavedPauseState = false;
@@ -56,6 +58,10 @@ public class MinecraftClientMixin {
         if (player == null || !player.isAlive()) {
             KeybindHandler.INSTANCE.disable();
             return;
+        }
+
+        if (gui.screen() != null && !(gui.screen() instanceof PauseScreen)) {
+            AutoEatManager.INSTANCE.stop(Minecraft.getInstance());
         }
 
         if (gui.screen() == null) {
@@ -106,12 +112,33 @@ public class MinecraftClientMixin {
         }
 
         if (KeybindHandler.INSTANCE.isWasPaused()) {
-            KeybindHandler.INSTANCE.getEnabledKeys().forEach(key -> KeyMapping.click(((KeyBindingAccessor) key).getKey()));
+            if (AutoEatManager.INSTANCE.isEating()) {
+                AutoEatManager.INSTANCE.update(Minecraft.getInstance());
+            }
+            boolean eating = AutoEatManager.INSTANCE.isEating();
+            for (KeyMapping key : KeybindHandler.INSTANCE.getEnabledKeys()) {
+                if (eating && shouldReleaseWhileEating(key)) {
+                    key.setDown(false);
+                    continue;
+                }
+                KeyMapping.click(((KeyBindingAccessor) key).getKey());
+            }
             KeybindHandler.INSTANCE.clearWasPaused();
+            if (eating) {
+                AutoEatManager.INSTANCE.holdUse(Minecraft.getInstance());
+            }
         } else {
+            if (KeybindHandler.INSTANCE.isRunning()) {
+                AutoEatManager.INSTANCE.update(Minecraft.getInstance());
+            }
+            boolean eating = AutoEatManager.INSTANCE.isEating();
             boolean autoclicker = AFKHoldConfig.get().autoclickerMode;
             boolean doClick = autoclicker && AutoclickerManager.INSTANCE.shouldClick();
             for (KeyMapping key : KeybindHandler.INSTANCE.getEnabledKeys()) {
+                if (eating && shouldReleaseWhileEating(key)) {
+                    key.setDown(false);
+                    continue;
+                }
                 if (autoclicker && AutoclickerManager.isMouseButton(key)) {
                     if (doClick) {
                         key.setDown(true);
@@ -123,6 +150,21 @@ public class MinecraftClientMixin {
                     key.setDown(true);
                 }
             }
+            if (eating) {
+                AutoEatManager.INSTANCE.holdUse(Minecraft.getInstance());
+            }
         }
+    }
+
+    @Inject(at = @At("TAIL"), method = "handleKeybinds()V")
+    private void keepEatingAfterKeybinds(CallbackInfo info) {
+        if (AutoEatManager.INSTANCE.isEating()) {
+            AutoEatManager.INSTANCE.holdUse(Minecraft.getInstance());
+        }
+    }
+
+    @Unique
+    private boolean shouldReleaseWhileEating(KeyMapping key) {
+        return key != options.keyUse && (key == options.keyAttack || AutoclickerManager.isMouseButton(key));
     }
 }

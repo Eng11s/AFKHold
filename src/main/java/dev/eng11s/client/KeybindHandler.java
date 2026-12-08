@@ -80,6 +80,9 @@ public class KeybindHandler {
         if (AutoclickerManager.INSTANCE.isAutoclicking()) {
             lines.add(WHITE + "Autoclicking every " + GREEN + AFKHoldConfig.get().autoclickerDelay + " ms" + WHITE);
         }
+        if (AutoEatManager.INSTANCE.isEating()) {
+            lines.add(WHITE + "Eating " + GREEN + AutoEatManager.INSTANCE.getEatingName());
+        }
         if (soundManager.isMuted()) {
             lines.add(WHITE + "Sound is " + YELLOW + "muted" + WHITE);
         }
@@ -89,6 +92,7 @@ public class KeybindHandler {
     }
 
     public void disable() {
+        AutoEatManager.INSTANCE.stop(Minecraft.getInstance());
         enabledKeys.forEach(key -> key.setDown(false));
         enabledKeys.clear();
         if (AFKHoldConfig.get().muteWhenAfk) {

@@ -7,10 +7,12 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import dev.isxander.yacl3.api.*;
+import dev.isxander.yacl3.api.controller.EnumControllerBuilder;
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
 
 import java.nio.file.Path;
+import java.util.Locale;
 
 public class AFKHoldConfig {
 
@@ -34,6 +36,14 @@ public class AFKHoldConfig {
     public boolean autoclickerMode = false;
     @SerialEntry
     public int autoclickerDelay = 100;
+    @SerialEntry
+    public boolean autoEat = false;
+    @SerialEntry
+    public AutoEatMode autoEatMode = AutoEatMode.AUTOMATIC;
+    @SerialEntry
+    public int autoEatSlot = 1;
+    @SerialEntry
+    public int autoEatHunger = 16;
 
     public static AFKHoldConfig get() {
         return HANDLER.instance();
@@ -112,6 +122,58 @@ public class AFKHoldConfig {
                                                 .range(50, 10000)
                                                 .step(10)
                                                 .formatValue(val -> Component.literal(val + " ms")))
+                                        .build())
+                                .build())
+                        .group(OptionGroup.createBuilder()
+                                .name(Component.translatable("afkhold.config.group.autoeat"))
+                                .description(OptionDescription.of(Component.translatable("afkhold.config.group.autoeat.description")))
+                                .option(Option.<Boolean>createBuilder()
+                                        .name(Component.translatable("afkhold.config.autoeat.enabled"))
+                                        .description(OptionDescription.of(Component.translatable("afkhold.config.autoeat.enabled.description")))
+                                        .binding(
+                                                false,
+                                                () -> get().autoEat,
+                                                newVal -> get().autoEat = newVal
+                                        )
+                                        .controller(TickBoxControllerBuilder::create)
+                                        .build())
+                                .option(Option.<AutoEatMode>createBuilder()
+                                        .name(Component.translatable("afkhold.config.autoeat.mode"))
+                                        .description(OptionDescription.of(Component.translatable("afkhold.config.autoeat.mode.description")))
+                                        .binding(
+                                                AutoEatMode.AUTOMATIC,
+                                                () -> get().autoEatMode,
+                                                newVal -> get().autoEatMode = newVal
+                                        )
+                                        .controller(opt -> EnumControllerBuilder.create(opt)
+                                                .enumClass(AutoEatMode.class)
+                                                .formatValue(mode -> Component.translatable("afkhold.config.autoeat.mode." + mode.name().toLowerCase(Locale.ROOT))))
+                                        .build())
+                                .option(Option.<Integer>createBuilder()
+                                        .name(Component.translatable("afkhold.config.autoeat.slot"))
+                                        .description(OptionDescription.of(Component.translatable("afkhold.config.autoeat.slot.description")))
+                                        .binding(
+                                                1,
+                                                () -> get().autoEatSlot,
+                                                newVal -> get().autoEatSlot = newVal
+                                        )
+                                        .controller(opt -> IntegerSliderControllerBuilder.create(opt)
+                                                .range(1, 9)
+                                                .step(1)
+                                                .formatValue(val -> Component.translatable("afkhold.config.autoeat.slot.value", val)))
+                                        .build())
+                                .option(Option.<Integer>createBuilder()
+                                        .name(Component.translatable("afkhold.config.autoeat.hunger"))
+                                        .description(OptionDescription.of(Component.translatable("afkhold.config.autoeat.hunger.description")))
+                                        .binding(
+                                                16,
+                                                () -> get().autoEatHunger,
+                                                newVal -> get().autoEatHunger = newVal
+                                        )
+                                        .controller(opt -> IntegerSliderControllerBuilder.create(opt)
+                                                .range(1, 19)
+                                                .step(1)
+                                                .formatValue(val -> Component.literal(val + " / 20")))
                                         .build())
                                 .build())
                         .build())
